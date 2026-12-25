@@ -1,0 +1,148 @@
+{
+  "kit": {
+    "theme": "mpc-red",
+    "accent": "ffff8200"
+  },
+  "knobImage": "knob.png",
+  "knobFrames": 127,
+  "pages": [
+    {
+      "name": "MAIN",
+      "background": "bg_main.png",
+      "art": [
+        {
+          "image": "engine_strip.png",
+          "x": 988,
+          "y": 368,
+          "w": 268,
+          "h": 80,
+          "param": "Engine",
+          "frames": 7
+        }
+      ],
+      "controls": [
+        {
+          "param": "Engine",
+          "widget": "knob",
+          "overlay": "menu"
+        },
+        {
+          "param": "Patch",
+          "widget": "knob"
+        },
+        {
+          "param": "Volume",
+          "widget": "fader"
+        },
+        {
+          "param": "Glide",
+          "widget": "knob"
+        },
+        {
+          "param": "Osc A",
+          "widget": "knob"
+        },
+        {
+          "param": "Osc B",
+          "widget": "knob"
+        },
+        {
+          "param": "Noise",
+          "widget": "knob"
+        },
+        {
+          "param": "Color",
+          "widget": "knob"
+        },
+        {
+          "param": "Cutoff",
+          "widget": "knob"
+        },
+        {
+          "param": "Reso",
+          "widget": "knob"
+        },
+        {
+          "param": "Env Amt",
+          "widget": "knob"
+        },
+        "empty",
+        {
+          "param": "Attack",
+          "widget": "fader"
+        },
+        {
+          "param": "Decay",
+          "widget": "fader"
+        },
+        {
+          "param": "Sustain",
+          "widget": "fader"
+        },
+        {
+          "param": "Release",
+          "widget": "fader"
+        }
+      ]
+    },
+    {
+      "name": "FX",
+      "background": "bg_fx.png",
+      "controls": [
+        {
+          "param": "LFO Rate",
+          "widget": "knob"
+        },
+        {
+          "param": "LFO Amt",
+          "widget": "knob"
+        },
+        {
+          "param": "Chorus",
+          "widget": "knob"
+        },
+        "empty",
+        {
+          "param": "Delay Time",
+          "widget": "knob"
+        },
+        {
+          "param": "Delay Feedback",
+          "widget": "knob"
+        },
+        {
+          "param": "Delay Mix",
+          "widget": "knob"
+        },
+        {
+          "param": "Delay Sync",
+          "widget": "switch"
+        },
+        {
+          "param": "Space",
+          "widget": "knob"
+        },
+        {
+          "param": "Reverb Size",
+          "widget": "knob"
+        },
+        {
+          "param": "Reverb Decay",
+          "widget": "knob"
+        },
+        "empty",
+        "empty",
+        "empty",
+        "empty",
+        "empty"
+      ]
+    }
+  ],
+  "style": {
+    "background": "ff2a2826",
+    "accent": "ffff8200",
+    "text": "ffffd65a",
+    "muted": "ffe8a050",
+    "segText": "fffff1d6"
+  }
+}

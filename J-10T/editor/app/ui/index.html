@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>J-T Editor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#1d1b19;--panel:#2a2826;--panel2:#33302d;--line:#4a4640;--amber:#ffb23a;--yel:#ffd65a;--org:#ff8200;--mut:#c9923f;--txt:#ffe6b0;--red:#e0442e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:14px/1.35 ui-monospace,Menlo,Consolas,monospace}
+body{display:grid;grid-template-rows:auto 1fr auto;height:100vh}
+header{display:flex;gap:14px;align-items:center;padding:8px 14px;background:var(--panel);border-bottom:2px solid var(--org);flex-wrap:wrap}
+.logo{font:italic 900 22px Arial Black,Impact,sans-serif;color:#fff1d6;letter-spacing:1px;text-shadow:0 3px 0 var(--red),0 6px 0 var(--org),0 9px 0 var(--yel);margin-right:18px;padding-bottom:6px}
+.eng button{background:var(--panel2);color:var(--mut);border:1px solid var(--line);padding:7px 14px;margin-right:4px;cursor:pointer;font:inherit;border-radius:4px}
+.eng button.on{background:var(--org);color:#1d1b19;font-weight:700;border-color:var(--org)}
+#pname{font-size:16px;color:var(--yel);min-width:200px}
+#pname .dirty{color:var(--red)}
+button.act{background:var(--panel2);color:var(--txt);border:1px solid var(--line);padding:7px 12px;cursor:pointer;font:inherit;border-radius:4px}
+button.act:hover{border-color:var(--amber)} button.hot{background:var(--org);color:#1d1b19;border-color:var(--org);font-weight:700}
+input[type=text],input[type=search]{background:#151412;color:var(--txt);border:1px solid var(--line);padding:6px 8px;font:inherit;border-radius:4px}
+.status{margin-left:auto;color:var(--mut);font-size:12px;text-align:right}
+main{display:grid;grid-template-columns:320px 1fr;min-height:0}
+aside{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:#222019}
+.tabs{display:flex}.tabs button{flex:1;background:var(--panel);color:var(--mut);border:0;border-bottom:2px solid var(--line);padding:9px 4px;cursor:pointer;font:inherit}
+.tabs button.on{color:var(--yel);border-bottom-color:var(--org)}
+.list{overflow:auto;flex:1;padding:4px 0}
+.row{display:flex;align-items:center;gap:6px;padding:4px 10px;cursor:pointer;border-left:3px solid transparent}
+.row:hover{background:var(--panel)} .row.cur{background:var(--panel2);border-left-color:var(--org);color:var(--yel)}
+.row .n{color:var(--mut);width:46px;flex:none;font-size:12px}.row .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .mini{background:none;border:1px solid var(--line);color:var(--mut);cursor:pointer;border-radius:3px;padding:0 6px;font:inherit}
+.row .mini:hover{color:var(--yel);border-color:var(--amber)}
+.sub{padding:8px 10px;border-bottom:1px solid var(--line)} .sub input{width:100%}
+.hint{padding:10px;color:var(--mut);font-size:12px}
+section.pane{overflow:auto;padding:12px 18px;min-height:0}
+.grp{border:1px solid var(--line);border-radius:6px;margin-bottom:12px;background:var(--panel)}
+.grp>h3{margin:0;padding:8px 12px;cursor:pointer;color:var(--yel);font-size:13px;letter-spacing:2px;text-transform:uppercase;border-bottom:1px solid var(--line);user-select:none}
+.grp>h3:before{content:"▾ ";color:var(--org)} .grp.closed>h3:before{content:"▸ "} .grp.closed .ctl{display:none}
+.ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 22px;padding:10px 14px}
+.p{padding:5px 0}.p label{display:flex;justify-content:space-between;color:var(--mut);font-size:12px}.p label b{color:var(--txt);font-weight:400}
+.p input[type=range]{width:100%;accent-color:var(--org);margin:3px 0 0}
+.p select{width:100%;background:#151412;color:var(--txt);border:1px solid var(--line);padding:5px;font:inherit;border-radius:4px}
+.p .tog{display:flex;align-items:center;gap:8px;margin-top:4px}
+.toolbar{display:flex;gap:10px;margin-bottom:12px;align-items:center}
+footer{background:var(--panel);border-top:2px solid var(--org);padding:8px 14px;display:flex;gap:16px;align-items:center}
+#kb{display:flex;position:relative;height:74px;user-select:none;touch-action:none}
+.k{width:30px;height:74px;background:#f3e6c7;border:1px solid #1d1b19;border-radius:0 0 4px 4px;position:relative;cursor:pointer;color:#6b5a2e;font-size:10px;text-align:center;padding-top:56px}
+.k.b{background:#1d1b19;width:20px;height:46px;margin:0 -10px;z-index:2;padding:0;border-color:#000}
+.k.down{background:var(--org)!important}
+.row.drag{opacity:.4}.row.over{border-top:2px solid var(--yel)}.list.over-end{border-bottom:2px solid var(--yel)}
+.row input.ren{flex:1;min-width:0;background:#151412;color:var(--yel);border:1px solid var(--amber);padding:2px 4px;font:inherit}
+.row .grip{color:var(--line);cursor:grab;width:10px;flex:none}.row:hover .grip{color:var(--mut)}
+.plug{display:flex;gap:6px;margin-bottom:6px}
+.plug button{background:#151412;border:2px solid var(--line);padding:5px 16px;cursor:pointer;font:inherit;font-weight:700;border-radius:4px;letter-spacing:1px}
+.plug button.on{color:#101010!important}
+.hcol{display:flex;flex-direction:column}
+.bchips{display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px;border-bottom:1px solid var(--line)}
+.bchip{background:var(--panel2);color:var(--mut);border:1px solid var(--line);padding:4px 8px;cursor:pointer;border-radius:4px;font-size:12px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bchip.on{background:var(--org);color:#101010;border-color:var(--org);font-weight:700}.bchip.over{outline:2px solid var(--yel)}
+.bbar{display:flex;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);align-items:center;font-size:12px;color:var(--mut)}
+.chips{display:flex;gap:8px;align-items:center;font-size:12px}
+.chip{border:1px solid var(--line);border-radius:12px;padding:2px 9px;cursor:pointer;white-space:nowrap}
+.chip i{font-style:normal;margin-right:4px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:20}
+.modal .box{background:var(--panel);border:2px solid var(--org);border-radius:8px;padding:16px 20px;width:min(720px,94vw);max-height:90vh;overflow:auto}
+.modal h2{margin:0 0 10px;color:var(--yel);font-size:16px;letter-spacing:2px}
+.modal pre{background:#0f0e0d;border:1px solid var(--line);padding:8px;max-height:240px;overflow:auto;font-size:11px;white-space:pre-wrap;color:var(--txt)}
+.mrow{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.msg{position:fixed;right:16px;bottom:100px;background:var(--red);color:#fff;padding:8px 12px;border-radius:6px;display:none}
+</style></head><body>
+<header>
+  <div class="logo">J-T EDITOR</div>
+  <div class="hcol"><div class="plug" id="plug"></div><div class="eng" id="eng"></div></div>
+  <div id="pname"></div>
+  <input type="text" id="nameBox" placeholder="Patch name" size="22">
+  <button class="act hot" id="saveBtn">Save</button>
+  <button class="act" id="saveNew">Save as new</button>
+  <button class="act" id="addPerf">Add to bank</button>
+  <div class="chips" id="chips"></div>
+  <button class="act hot" id="mpcBtn">Send to MPC…</button>
+  <div class="status" id="status"></div>
+</header>
+<main>
+  <aside>
+    <div class="tabs"><button id="t_stock" class="on">Stock</button><button id="t_mine">Mine</button><button id="t_perf">Banks</button></div>
+    <div class="sub" id="searchBox"><input type="search" id="search" placeholder="Search patches"></div>
+    <div class="list" id="list"></div>
+  </aside>
+  <section class="pane" id="pane"></section>
+</main>
+<footer>
+  <div id="kb"></div>
+  <div style="color:var(--mut);font-size:12px">Play with the keys here, your computer keyboard (A W S E D F T G Y H U J K), or a connected MIDI keyboard.<br>Z / X: octave down / up &nbsp; Space: all notes off</div>
+  <button class="act" id="panic">Notes off</button>
+</footer>
+<div class="msg" id="msg"></div>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+<script>
+let META=null, ST=null, tab='stock', octave=4, collapsed={}, TXT={}, pending={}, curBank=0, BUILD=null, lastSeq=-1;
+const BASE={'--bg':'#1d1b19','--panel':'#2a2826','--panel2':'#33302d','--line':'#4a4640','--amber':'#ffb23a','--yel':'#ffd65a','--org':'#ff8200','--mut':'#c9923f','--txt':'#ffe6b0','--red':'#e0442e'};
+function rotHex(h,d){let r=parseInt(h.slice(1,3),16)/255,g=parseInt(h.slice(3,5),16)/255,b=parseInt(h.slice(5,7),16)/255;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),v=mx,dl=mx-mn,s=mx?dl/mx:0;let hh=0;
+  if(dl){if(mx===r)hh=((g-b)/dl)%6;else if(mx===g)hh=(b-r)/dl+2;else hh=(r-g)/dl+4;hh*=60;if(hh<0)hh+=360}
+  hh=(hh+d)%360;const c=v*s,x=c*(1-Math.abs((hh/60)%2-1)),m=v-c;let o=[0,0,0];
+  if(hh<60)o=[c,x,0];else if(hh<120)o=[x,c,0];else if(hh<180)o=[0,c,x];else if(hh<240)o=[0,x,c];else if(hh<300)o=[x,0,c];else o=[c,0,x];
+  return '#'+o.map(z=>Math.round((z+m)*255).toString(16).padStart(2,'0')).join('')}
+function theme(){const P=META.plugins.find(p=>p.id===ST.plugin)||META.plugins[0];
+  for(const k in BASE){ if(k==='--red')continue; document.documentElement.style.setProperty(k,rotHex(BASE[k],P.hue)) }
+  document.documentElement.style.setProperty('--org',P.color);
+  document.querySelectorAll('#plug button').forEach(b=>{const pl=META.plugins.find(p=>p.id===b.dataset.id);const on=b.dataset.id===ST.plugin;
+    b.classList.toggle('on',on);b.style.color=on?'#101010':pl.color;b.style.borderColor=pl.color;b.style.background=on?pl.color:'#151412';b.style.boxShadow=on?'0 0 12px '+pl.color:'none'})}
+const $=s=>document.querySelector(s);
+const api=(p,b)=>fetch('/api/'+p,b===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+function toast(t){const m=$('#msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',3500)}
+function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!==undefined)e.innerHTML=h;return e}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+async function init(){
+  META=await api('meta'); ST=await api('state');
+  pollMidi(); setInterval(pollMidi,2000);
+  const pl=$('#plug'); META.plugins.forEach(p=>{const b=el('button','',p.id);b.dataset.id=p.id;b.onclick=()=>switchPlugin(p.id);pl.appendChild(b)});
+  $('#mpcBtn').onclick=openMpc; setInterval(pollStatus,1200); pollStatus();
+  const eng=$('#eng'); META.engines.forEach((n,i)=>{const b=el('button','',n);b.onclick=()=>setEngine(i);b.id='e'+i;eng.appendChild(b)});
+  ['stock','mine','perf'].forEach(t=>$('#t_'+t).onclick=()=>{tab=t;renderSide()});
+  $('#search').oninput=renderSide;
+  $('#nameBox').onkeydown=e=>{if(e.key==='Enter')save(false)}; $('#saveBtn').onclick=()=>save(false); $('#saveNew').onclick=()=>save(true); $('#addPerf').onclick=addToBank;
+  $('#panic').onclick=()=>{api('panic',{});downKeys.clear();document.querySelectorAll('.k.down').forEach(k=>k.classList.remove('down'))};
+  buildKeyboard(); render();
+}
+async function pollMidi(){const m=await api('midi');
+  $('#status').innerHTML='Audio: '+esc(META.audio.device)+' @ '+META.audio.rate+' Hz<br>MIDI in: '+(m.midi.length?esc(m.midi.join(', ')):'<span style="color:var(--red)">none found</span>')+(m.error?'<br><span style="color:var(--red)">'+esc(m.error)+'</span>':'')}
+function applyState(s){ST=Object.assign(ST,s);render()}
+function render(){theme();renderHeader();renderSide();renderPane();renderChips()}
+async function switchPlugin(id){if(id===ST.plugin)return;const x=await api('plugin',{id});curBank=0;applyState(x)}
+async function pollStatus(){let s;try{s=await api('status')}catch(e){return}
+  BUILD=s.build; renderChips();
+  if(s.seq!==lastSeq){const first=lastSeq<0;lastSeq=s.seq;if(!first&&!document.querySelector('.p input:active')){const x=await api('state');applyState(x)}}
+  renderMpc()}
+function fmtT(t){return t?new Date(t*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'—'}
+function renderChips(){const c=$('#chips');if(!c||!BUILD)return;c.innerHTML='';
+  META.plugins.forEach(p=>{const b=BUILD.plugins[p.id];if(!b)return;let ic='●',tx='built '+fmtT(b.time),col=p.color;
+    if(b.state==='building'){ic='◌';tx='building…'}else if(b.state==='pending'){ic='◌';tx='queued'}
+    else if(b.state==='error'){ic='✕';tx='build failed';col='#e0442e'}else if(b.state==='nosdk'){ic='✕';tx='no SDK';col='#e0442e'}
+    else if(b.state==='idle'){ic='○';tx='waiting'}
+    const ch=el('span','chip','<i style="color:'+col+'">'+ic+'</i><span style="color:'+p.color+'">'+p.id+'</span> <span style="color:var(--mut)">'+tx+'</span>');
+    ch.onclick=openMpc;c.appendChild(ch)})}
+function renderHeader(){
+  META.engines.forEach((_,i)=>$('#e'+i).classList.toggle('on',i===ST.engine));
+  const c=ST.current; $('#pname').innerHTML=esc(c.name||'(unnamed)')+(c.dirty?' <span class="dirty">● edited</span>':'')+
+     ' <span style="color:var(--mut);font-size:12px">'+(c.kind==='user'?'your patch':'stock')+'</span>';
+  if(document.activeElement!==$('#nameBox')) $('#nameBox').value=c.kind==='user'?c.name:'';
+}
+function nameOf(e,i){return (ST.library.aliases&&ST.library.aliases[e+':'+i])||META.builtin[e][i]}
+function inlineRename(row,cur,commit){
+  const t=row.querySelector('.t'); const inp=el('input','ren'); inp.value=cur; t.replaceWith(inp); inp.focus(); inp.select();
+  let done=false; const fin=ok=>{if(done)return;done=true; if(ok&&inp.value.trim()&&inp.value.trim()!==cur)commit(inp.value.trim()); else renderSide()};
+  inp.onkeydown=e=>{e.stopPropagation(); if(e.key==='Enter')fin(true); else if(e.key==='Escape')fin(false)}; inp.onblur=()=>fin(true);
+  inp.onclick=e=>e.stopPropagation(); inp.ondblclick=e=>e.stopPropagation();
+}
+function penBtn(r,getName,commit){const b=el('button','mini','✎');b.title='Rename';b.onclick=ev=>{ev.stopPropagation();inlineRename(r,getName(),commit)};r.appendChild(b);r.querySelector('.t').ondblclick=ev=>{ev.stopPropagation();inlineRename(r,getName(),commit)}}
+const afterRename=x=>{ST=Object.assign(ST,x);render()};
+function renderSide(){
+  ['stock','mine','perf'].forEach(t=>$('#t_'+t).classList.toggle('on',tab===t));
+  const L=$('#list'); L.innerHTML=''; L.ondragover=L.ondrop=null; L.classList.remove('over-end'); const q=$('#search').value.toLowerCase();
+  $('#searchBox').style.display=tab==='perf'?'none':'';
+  const lib=ST.library, cur=ST.current;
+  if(tab==='stock'){
+    L.appendChild(el('div','hint','Stock patches. A ✎ name here is only your label in this editor; the patch itself stays as it is. Saving an edited patch makes your own copy.'));
+    META.builtin[ST.engine].forEach((_,i)=>{ const n=nameOf(ST.engine,i); if(q&&!n.toLowerCase().includes(q))return;
+      const r=el('div','row'+(cur.kind==='builtin'&&cur.engine===ST.engine&&cur.index===i?' cur':''));
+      r.innerHTML='<span class="n">'+(i+1)+'</span><span class="t">'+esc(n)+'</span>';
+      r.onclick=()=>api('load_builtin',{engine:ST.engine,index:i}).then(applyState);
+      penBtn(r,()=>nameOf(ST.engine,i),nv=>api('alias',{engine:ST.engine,index:i,name:nv}).then(afterRename)); L.appendChild(r)});
+  } else if(tab==='mine'){
+    if(!lib.patches.length) L.appendChild(el('div','hint','No saved patches yet. Edit any patch, give it a name above and press Save.'));
+    else L.appendChild(el('div','hint','★ = in a bank. ＋ adds a patch to the end of the selected bank; reorder and move patches on the Banks tab.'));
+    lib.patches.forEach(p=>{ if(q&&!p.name.toLowerCase().includes(q))return;
+      const r=el('div','row'+(cur.kind==='user'&&cur.id===p.id?' cur':''));
+      const inP=lib.banks.some(b=>b.ids.includes(p.id));
+      r.innerHTML='<span class="n">'+esc(META.engines[p.engine].slice(0,3).toUpperCase())+'</span><span class="t">'+esc(p.name)+(inP?' ★':'')+'</span>';
+      r.onclick=()=>api('load_user',{id:p.id}).then(applyState);
+      penBtn(r,()=>p.name,nv=>api('rename',{id:p.id,name:nv}).then(afterRename));
+      {const ad=el('button','mini','＋');ad.title='Add to the end of the selected bank';ad.onclick=ev=>{ev.stopPropagation();addIdToBank(p.id)};r.appendChild(ad)}
+      const d=el('button','mini','✕'); d.title='Delete'; d.onclick=ev=>{ev.stopPropagation();if(confirm('Delete "'+p.name+'"?'))api('delete',{id:p.id}).then(x=>{ST.library=x.library;renderSide()})};
+      r.appendChild(d); L.appendChild(r)});
+  } else {
+    if(curBank>=lib.banks.length)curBank=0;
+    const B=lib.banks, bank=B[curBank], perf=bank.ids;
+    const chips=el('div','bchips');
+    B.forEach((bk,bi)=>{const c=el('div','bchip'+(bi===curBank?' on':''),esc(String.fromCharCode(65+bi)+' · '+bk.name));c.title='Bank '+bi+' (MIDI bank select value '+bi+'). Drop a row here to move it into this bank.';
+      c.onclick=()=>{curBank=bi;renderSide()};
+      c.ondragover=ev=>{ev.preventDefault();c.classList.add('over')};c.ondragleave=()=>c.classList.remove('over');
+      c.ondrop=ev=>{ev.preventDefault();ev.stopPropagation();moveToBank(ev.dataTransfer.getData('text/plain'),bi)};chips.appendChild(c)});
+    if(B.length<META.max_banks){const ab=el('div','bchip','＋ bank');ab.onclick=()=>{setBanks(banksCopy().concat([{name:'Bank '+String.fromCharCode(65+B.length),ids:[]}]));curBank=B.length};chips.appendChild(ab)}
+    L.appendChild(chips);
+    const bar=el('div','bbar',esc('Bank '+String.fromCharCode(65+curBank)+' = bank select '+curBank));
+    const rn=el('button','mini','✎ rename');rn.onclick=()=>{const n=prompt('Bank name',bank.name);if(n&&n.trim()){const nb=banksCopy();nb[curBank].name=n.trim();setBanks(nb)}};bar.appendChild(rn);
+    if(B.length>1){const dl=el('button','mini','✕ delete bank');dl.onclick=()=>{if(confirm('Delete the bank "'+bank.name+'"? Its patches stay in Mine. Later banks move up one number.')){const nb=banksCopy().filter((_,k)=>k!==curBank);curBank=Math.max(0,curBank-1);setBanks(nb)}};bar.appendChild(dl)}
+    L.appendChild(bar);
+    L.appendChild(el('div','hint','Drag a row up or down to change its program number (PC 0 = first row, up to 127). '+perf.length+' / '+META.max_slots+' used in this bank.'));
+    perf.forEach((id,i)=>{ const p=lib.patches.find(x=>x.id===id); if(!p)return;
+      const r=el('div','row'+(cur.kind==='user'&&cur.id===id?' cur':'')); r.draggable=true; r.dataset.idx=i;
+      r.innerHTML='<span class="grip">⠿</span><span class="n">PC '+i+'</span><span class="t">'+esc(p.name)+'</span>';
+      r.ondragstart=ev=>{ev.dataTransfer.setData('text/plain','perf:'+curBank+':'+i);ev.dataTransfer.effectAllowed='move';r.classList.add('drag')};
+      r.ondragend=()=>r.classList.remove('drag');
+      r.ondragover=ev=>{ev.preventDefault();L.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));r.classList.add('over')};
+      r.ondrop=ev=>{ev.preventDefault();ev.stopPropagation();dropAt(ev.dataTransfer.getData('text/plain'),i)};
+      r.onclick=()=>api('load_user',{id}).then(applyState);
+      penBtn(r,()=>p.name,nv=>api('rename',{id,name:nv}).then(afterRename));
+      const x=el('button','mini','✕');x.title='Remove from the bank (the patch stays in Mine)';x.onclick=ev=>{ev.stopPropagation();setIds(perf.filter((_,k)=>k!==i))};r.appendChild(x);
+      L.appendChild(r)});
+    L.ondragover=ev=>{ev.preventDefault();L.classList.add('over-end')}; L.ondragleave=()=>L.classList.remove('over-end');
+    L.ondrop=ev=>{ev.preventDefault();dropAt(ev.dataTransfer.getData('text/plain'),perf.length)};
+  }
+}
+function banksCopy(){return ST.library.banks.map(b=>({name:b.name,ids:b.ids.slice()}))}
+function dropAt(data,to){
+  const [kind,bk,v]=data.split(':'); if(kind!=='perf'||+bk!==curBank)return;
+  const nb=banksCopy(), ids=nb[curBank].ids, from=+v; if(from===to)return;
+  const [id]=ids.splice(from,1); ids.splice(to>from?to-1:to,0,id); setBanks(nb);
+}
+function moveToBank(data,toBank){
+  const [kind,bk,v]=data.split(':'); if(kind!=='perf'||+bk===toBank)return;
+  const nb=banksCopy(), [id]=nb[+bk].ids.splice(+v,1);
+  if(nb[toBank].ids.includes(id)){toast('That patch is already in this bank');return}
+  if(nb[toBank].ids.length>=META.max_slots){toast('That bank is full (128)');return}
+  nb[toBank].ids.push(id); setBanks(nb);
+}
+function setBanks(nb){return api('banks',{banks:nb}).then(x=>{ST.library=x.library;renderSide();pollStatus()})}
+function setIds(ids){const nb=banksCopy();nb[curBank].ids=ids;return setBanks(nb)}
+function addIdToBank(id){const ids=ST.library.banks[curBank].ids;
+  if(ids.includes(id)){toast('Already in this bank');return} if(ids.length>=META.max_slots){toast('This bank is full (128)');return}
+  setIds(ids.concat([id]))}
+function addToBank(){
+  const c=ST.current;
+  const go=id=>{addIdToBank(id);tab='perf';renderSide()};
+  if(c.kind==='user'&&!c.dirty) return go(c.id);
+  save(false).then(id=>go(id));   // saves first so the bank holds exactly what you hear
+}
+async function save(asNew){
+  const name=$('#nameBox').value.trim()||ST.current.name||'Untitled';
+  const x=await api('save',{name,as_new:asNew}); if(x.error){toast(x.error);return}
+  applyState(x); toast('Saved "'+name+'"'); return x.id;
+}
+function setEngine(e){api('set_engine',{engine:e}).then(applyState)}
+
+// ---- parameter pane ----
+function renderPane(){
+  const pane=$('#pane'); const keep=pane.scrollTop; pane.innerHTML='';
+  const bar=el('div','toolbar'); const f=el('input'); f.type='search'; f.placeholder='Filter parameters'; f.id='pfilter'; f.size=26; f.value=window._pf||'';
+  f.oninput=()=>{window._pf=f.value;renderPane()}; bar.appendChild(f);
+  const ca=el('button','act','Collapse all'); ca.onclick=()=>{allGroups().forEach(g=>collapsed[g]=true);renderPane()}; bar.appendChild(ca);
+  const ea=el('button','act','Expand all'); ea.onclick=()=>{collapsed={};renderPane()}; bar.appendChild(ea);
+  pane.appendChild(bar);
+  const q=(window._pf||'').toLowerCase();
+  // J-10T effects first
+  const fxg=el('div','grp'+(collapsed['J-10T Effects']?' closed':'')); const h=el('h3','','Plugin effects (volume, delay, reverb)'); h.onclick=()=>{collapsed['J-10T Effects']=!collapsed['J-10T Effects'];renderPane()};
+  fxg.appendChild(h); const fc=el('div','ctl');
+  META.fx_params.forEach(m=>{ if(q&&!m.name.toLowerCase().includes(q))return; fc.appendChild(control(m,ST.fx[m.i][0],ST.fx[m.i][1],true))});
+  fxg.appendChild(fc); if(fc.children.length||!q) pane.appendChild(fxg);
+  const groups={}, order=[];
+  META.engine_params[ST.engine].forEach(m=>{if(HIDE.test(m.id))return; const g=groupOf(m); if(q&&!(m.name.toLowerCase().includes(q)||g.toLowerCase().includes(q)))return; if(!groups[g]){groups[g]=[];order.push(g)} groups[g].push(m)});
+  order.forEach(g=>{const box=el('div','grp'+(collapsed[g]?' closed':'')); const hh=el('h3','',esc(g)+' <span style="color:var(--mut);font-weight:400">('+groups[g].length+')</span>'); hh.onclick=()=>{collapsed[g]=!collapsed[g];renderPane()};
+    box.appendChild(hh); const cc=el('div','ctl'); groups[g].forEach(m=>cc.appendChild(control(m,ST.values[m.i],ST.texts[m.i],false))); box.appendChild(cc); pane.appendChild(box)});
+  pane.scrollTop=keep;
+}
+// The engines' own delay and reverb are replaced by the plugin effects section (same as on the MPC).
+const HIDE=/^(dl|rv|fx_dl|fx_rv)/;
+function unitOf(m,t){return (m.unit&&m.kind!=='choice'&&m.kind!=='bool'&&!/[\/]|bar/.test(t))?' '+m.unit:''}
+function groupOf(m){return m.name.split(' ')[0]}
+function allGroups(){return [...new Set(META.engine_params[ST.engine].filter(m=>!HIDE.test(m.id)).map(groupOf))].concat(['J-10T Effects'])}
+function control(m,v,text,isFx){
+  const d=el('div','p'); const lab=el('label','', '<span>'+esc(m.name)+'</span><b>'+esc(text)+esc(unitOf(m,text))+'</b>'); d.appendChild(lab);
+  const send=nv=>{ const key=(isFx?'f':'e')+m.i; pending[key]=nv; if(pending['_t'+key])return; pending['_t'+key]=setTimeout(async()=>{pending['_t'+key]=0;const val=pending[key];
+      const r=await api(isFx?'fx':'param',{i:m.i,v:val}); if(r.error){toast(r.error);return}
+      lab.lastChild.textContent=r.text+unitOf(m,r.text); if(isFx)ST.fx[m.i]=[r.v,r.text];else{ST.values[m.i]=r.v;ST.texts[m.i]=r.text}
+      ST.current.dirty=true; renderHeader();
+      if(isFx&&m.name==='Delay Sync'){const s=await api('state');ST.fx=s.fx;renderPane()}},25)};
+  if(m.kind==='choice'){ const s=el('select'); m.choices.forEach((c,k)=>{const o=el('option','',esc(c));o.value=k;s.appendChild(o)});
+    s.value=Math.round(v*(m.choices.length-1)); s.onchange=()=>send(m.choices.length>1?(+s.value)/(m.choices.length-1):0); d.appendChild(s);
+  } else if(m.kind==='bool'){ const w=el('div','tog'); const c=el('input'); c.type='checkbox'; c.checked=v>=0.5; c.onchange=()=>send(c.checked?1:0); w.appendChild(c); w.appendChild(el('span','',esc(m.name))); d.appendChild(w);
+  } else { const r=el('input'); r.type='range'; r.min=0;
+    const steps=(m.kind==='int'&&(m.max-m.min)<=400)?(m.max-m.min):1000; r.max=steps; r.value=Math.round(v*steps);
+    r.oninput=()=>send(+r.value/steps); r.ondblclick=()=>{r.value=Math.round(m.norm_default*steps);send(m.norm_default)}; d.appendChild(r); }
+  return d;
+}
+
+// ---- keyboard ----
+const downKeys=new Set();
+function note(n,on){ if(on===downKeys.has(n))return; on?downKeys.add(n):downKeys.delete(n); api('note',{note:n,on:on,vel:100});
+  const k=document.querySelector('.k[data-n="'+n+'"]'); if(k)k.classList.toggle('down',on) }
+function buildKeyboard(){
+  const kb=$('#kb'); kb.innerHTML=''; const base=(octave+1)*12; const black=[1,3,6,8,10];
+  for(let i=0;i<25;i++){const n=base+i; const isB=black.includes(i%12); const k=el('div','k'+(isB?' b':''), isB?'':(i%12===0?'C'+(Math.floor(n/12)-1):'')); k.dataset.n=n;
+    k.onpointerdown=e=>{k.setPointerCapture(e.pointerId);note(n,true)}; k.onpointerup=()=>note(n,false); k.onpointerleave=()=>{if(downKeys.has(n))note(n,false)};
+    if(isB){ const prev=kb.lastChild; kb.appendChild(k);} else kb.appendChild(k)}
+}
+const KEYMAP={a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,y:8,h:9,u:10,j:11,k:12,o:13,l:14,p:15};
+window.addEventListener('keydown',e=>{ if(e.repeat||['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName))return; const k=e.key.toLowerCase();
+  if(k in KEYMAP){note((octave+1)*12+KEYMAP[k],true);e.preventDefault()} else if(k==='z'){octave=Math.max(0,octave-1);buildKeyboard()} else if(k==='x'){octave=Math.min(8,octave+1);buildKeyboard()} else if(k===' '){$('#panic').click();e.preventDefault()}});
+window.addEventListener('keyup',e=>{const k=e.key.toLowerCase(); if(k in KEYMAP) note((octave+1)*12+KEYMAP[k],false)});
+// ---- build + send to MPC ----
+let mpcSel={}, mpcInit=false;
+function openMpc(){$('#modal').style.display='flex';mpcInit=false;renderMpc()}
+function closeMpc(){$('#modal').style.display='none'}
+function renderMpc(){if($('#modal').style.display!=='flex'||!BUILD)return;
+  const box=$('#mbox'), j=BUILD.job, busy=j.running;
+  if(!mpcInit){mpcInit=true;META.plugins.forEach(p=>{mpcSel[p.id]=!!BUILD.plugins[p.id].unsent})}
+  const ae=document.activeElement;
+  if(ae&&box.contains(ae)&&ae.tagName==='INPUT'&&ae.type!=='checkbox'){const lg=document.getElementById('sendlog');if(lg&&j.log){lg.style.display='';lg.textContent=j.log;lg.scrollTop=lg.scrollHeight}return}
+  let h='<h2>BUILD AND SEND TO THE MPC</h2><div style="color:var(--mut);font-size:12px;margin-bottom:8px">Any change to a plugin\'s banks (new, saved, renamed, reordered, removed) rebuilds that plugin in the background. Sending installs the built plugins on the MPC and restarts the MPC app, so save your MPC project first.</div>';
+  META.plugins.forEach(p=>{const b=BUILD.plugins[p.id];const st={ok:'built '+fmtT(b.time),building:'building…',pending:'queued',error:'build failed',nosdk:'SDK missing',idle:'waiting'}[b.state]||b.state;
+    const can=b.state==='ok'&&b.built;
+    h+='<div class="mrow"><input type="checkbox" data-p="'+p.id+'" '+(mpcSel[p.id]&&can?'checked':'')+' '+(can?'':'disabled')+'><b style="color:'+p.color+';width:60px">'+p.id+'</b><span style="flex:1;color:var(--mut)">'+b.patches+' banked program'+(b.patches===1?'':'s')+' · '+st+(b.unsent&&can?' · <span style="color:var(--yel)">not sent yet</span>':(b.sent_time?' · sent '+fmtT(b.sent_time):''))+'</span></div>';
+    if(b.state==='error'||b.state==='nosdk')h+='<pre>'+esc(b.log)+'</pre>'});
+  h+='<div class="mrow"><span>MPC address</span><input type="text" id="mAddr" size="14" value="'+esc(META.settings.address)+'"><span>drive</span><input type="text" id="mDrive" size="4" value="'+esc(META.settings.drive)+'"></div>';
+  h+='<div style="display:flex;gap:8px;margin-top:12px"><button class="act hot" id="mSend" '+(busy?'disabled':'')+'>'+(busy?'Sending…':'Send selected to MPC')+'</button><button class="act" id="mBuild">Rebuild all now</button><button class="act" id="mClose" style="margin-left:auto">Close</button></div>';
+  h+='<pre id="sendlog" style="margin-top:10px;'+(j.log?'':'display:none')+'">'+esc(j.log||'')+'</pre>';
+  if(j.ok===true)h+='<div style="color:var(--yel);margin-top:6px">Done. Give the MPC a moment to restart, then pick the plugin on a track.</div>';
+  if(j.ok===false)h+='<div style="color:var(--red);margin-top:6px">Sending stopped. See the log above.</div>';
+  box.innerHTML=h;
+  box.querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>{mpcSel[c.dataset.p]=c.checked});
+  $('#mClose').onclick=closeMpc; $('#mBuild').onclick=()=>api('build_now',{});
+  $('#mSend').onclick=async()=>{const pl=META.plugins.map(p=>p.id).filter(id=>mpcSel[id]); if(!pl.length){toast('Tick at least one plugin');return}
+    if(!confirm('Install '+pl.join(', ')+' on the MPC at '+$('#mAddr').value+' (drive '+$('#mDrive').value+') and restart the MPC app?\nUnsaved data on the MPC will be lost.'))return;
+    META.settings.address=$('#mAddr').value;META.settings.drive=$('#mDrive').value;
+    const r=await api('send',{plugins:pl,address:META.settings.address,drive:META.settings.drive}); if(!r.ok)toast(r.error||'Could not start'); pollStatus()};
+}
+
+init();
+</script></body></html>

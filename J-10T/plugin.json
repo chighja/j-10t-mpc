@@ -1,0 +1,17 @@
+{
+  "name": "J-10T",
+  "manufacturer": "BIG1990",
+  "version": "1.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "BJ1T",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Synth",
+  "file32": "VST/j-10t-arm32.so",
+  "file64": "VST/j-10t-arm64.so",
+  "description": "J-10T: seven BIG1990 synth engines in one instrument: MicroKLONE, Sprocket, Pluto, Prism, Hexa (6-operator FM) CJ-90 (two-layer analog) and CJ-Organ (combo and drawbar organs). Pick the engine as a parameter, then play its patches with one shared set of 16 panel macros.",
+  "author": "BIG1990",
+  "url": "",
+  "license": "MIT"
+}
